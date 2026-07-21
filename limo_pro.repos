@@ -1,0 +1,5 @@
+repositories:
+  limo_pro:
+    type: git
+    url: https://github.com/WeGo-Robotics/limo_pro.git
+    version: 7ef355cd515e806b26f498d38bfe2abe4f3a9728
