@@ -1,0 +1,20 @@
+/**:
+  ros__parameters:
+    # Sensor Input Topics
+    rgb_image_topic: "/camera/color/image_raw"
+    depth_image_topic: "/camera/depth/image_raw"
+    camera_info_topic: "/camera/color/camera_info"
+    scan_topic: "/scan"
+    odom_topic: "/limo/odom"
+
+    # Command Output Topics
+    debug_cmd_vel_topic: "/person_follow/debug_cmd_vel"
+    live_cmd_vel_topic: "/cmd_vel"
+
+    # Diagnostic & Telemetry Output Topics
+    debug_image_topic: "/person_follow/debug_image"
+    state_topic: "/person_follow/state"
+    target_distance_topic: "/person_follow/target_distance"
+    target_error_topic: "/person_follow/target_horizontal_error"
+    target_id_topic: "/person_follow/target_id"
+    recorded_path_topic: "/person_follow/recorded_path"

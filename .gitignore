@@ -1,0 +1,30 @@
+# ROS 2 workspaces
+build/
+install/
+log/
+.ros/
+
+# Python
+__pycache__/
+*.pyc
+*.pyo
+*.pyd
+*.egg-info/
+.pytest_cache/
+.coverage
+htmlcov/
+.tox/
+
+# VSCode / IDEs
+.vscode/
+.idea/
+*.swp
+*.swo
+
+# OS Generated
+.DS_Store
+Thumbs.db
+
+# Any tmp or log files
+*.log
+*.bag

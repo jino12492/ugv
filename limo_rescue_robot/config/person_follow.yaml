@@ -1,0 +1,49 @@
+/**:
+  ros__parameters:
+    # Target Following & Distance Parameters
+    desired_distance_m: 1.2
+    minimum_person_distance_m: 0.8
+    maximum_person_distance_m: 3.5
+
+    # Velocity Limits & Acceleration Clamps
+    maximum_linear_velocity_mps: 0.15
+    maximum_angular_velocity_rps: 0.5
+    maximum_linear_acceleration_mps2: 0.20
+    maximum_angular_acceleration_rps2: 0.60
+
+    # Controller Gains & Deadbands
+    kp_linear: 0.5
+    kp_angular: 1.2
+    center_deadband_normalized: 0.08
+    distance_deadband_m: 0.12
+
+    # Detection & Detection Filtering
+    person_confidence_threshold: 0.50
+    model_name: "yolov8n.pt"  # Ultra-lightweight YOLO model
+    inference_device: "cuda:0"
+
+    # Depth Estimation Parameters
+    depth_filter_alpha: 0.30
+    depth_roi_x_min_ratio: 0.40
+    depth_roi_x_max_ratio: 0.60
+    depth_roi_y_min_ratio: 0.25
+    depth_roi_y_max_ratio: 0.70
+
+    # LiDAR Safety Parameters
+    lidar_front_angle_deg: 50.0
+    obstacle_stop_distance_m: 0.45
+    obstacle_slow_distance_m: 0.80
+    obstacle_clear_hysteresis_m: 0.10
+
+    # Safety Timeouts
+    target_lost_timeout_sec: 0.50
+    sensor_timeout_sec: 0.50
+
+    # Operation Mode Flags
+    dry_run: true
+    enable_motion: false
+
+    # Path Recording Parameters
+    path_recording_enabled: true
+    path_minimum_spacing_m: 0.10
+    path_maximum_points: 10000

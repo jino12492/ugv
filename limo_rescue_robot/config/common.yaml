@@ -1,0 +1,9 @@
+/**:
+  ros__parameters:
+    # 시스템 전반 공통 파라미터
+    robot_name: "limo_pro"
+    base_frame: "base_link"
+    odom_frame: "odom"
+    
+    # 디버깅 레벨
+    log_level: "info"

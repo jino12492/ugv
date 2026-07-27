@@ -1,0 +1,11 @@
+#!/bin/bash
+echo "=== LIMO Pro Environment Diagnostic ==="
+echo "OS: $(cat /etc/os-release | grep PRETTY_NAME | cut -d= -f2)"
+echo "Architecture: $(uname -m)"
+echo "Kernel: $(uname -r)"
+echo "ROS Distro: $ROS_DISTRO"
+echo "Python: $(python3 --version)"
+python3 -c "import torch; print('PyTorch:', torch.__version__, '| CUDA Available:', torch.cuda.is_available())"
+python3 -c "import cv2; print('OpenCV:', cv2.__version__)"
+python3 -c "import ultralytics; print('Ultralytics:', ultralytics.__version__)"
+echo "========================================="
