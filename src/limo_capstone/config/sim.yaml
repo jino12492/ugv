@@ -1,0 +1,12 @@
+limo_follower:
+  ros__parameters:
+    target_distance: 1.0
+    p_gain_linear: 0.5
+    p_gain_angular: 1.0
+
+limo_obstacle_avoidance:
+  ros__parameters:
+    box_x_min: 0.01
+    box_x_max: 0.3
+    box_y_min: -0.15
+    box_y_max: 0.15
