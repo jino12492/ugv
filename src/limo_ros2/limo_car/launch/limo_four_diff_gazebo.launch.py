@@ -22,6 +22,7 @@ def generate_launch_description():
         name='rviz2',
         output='screen',
         arguments=['-d', LaunchConfiguration('rvizconfig')],
+        parameters=[{'use_sim_time': True}]
     )
 
     spawn_x_val = '0.0'
@@ -38,6 +39,7 @@ def generate_launch_description():
     gazebo = IncludeLaunchDescription(
         PythonLaunchDescriptionSource([os.path.join(
             get_package_share_directory('gazebo_ros'), 'launch', 'gazebo.launch.py')]),
+        launch_arguments={'gui': 'false'}.items()
     )
 
     spawn_entity = Node(package='gazebo_ros', executable='spawn_entity.py',
