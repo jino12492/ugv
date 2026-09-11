@@ -1,0 +1,144 @@
+Panels:
+  - Class: rviz_common/Displays
+    Name: Displays
+    Property Tree Widget:
+      Expanded:
+        - /Global Options1
+        - /RGB Image1
+        - /Depth Image1
+        - /Depth Cloud (xyz)1
+      Splitter Ratio: 0.5
+  - Class: rviz_common/Views
+    Name: Views
+Visualization Manager:
+  Class: ""
+  Name: root
+  Global Options:
+    # The camera optical frame always exists once the driver publishes TF.
+    # If TF is missing entirely, set this to the depth optical frame the
+    # driver actually stamps, or the 3D displays will show nothing.
+    Fixed Frame: camera_depth_optical_frame
+    Background Color: 48; 48; 48
+    Frame Rate: 30
+  Displays:
+    - Class: rviz_default_plugins/Grid
+      Name: Grid
+      Enabled: true
+      Cell Size: 0.25
+      Plane Cell Count: 20
+      Color: 100; 100; 100
+      Reference Frame: <Fixed Frame>
+    - Class: rviz_default_plugins/TF
+      Name: TF
+      Enabled: true
+      Marker Scale: 0.2
+      Show Names: true
+      Show Axes: true
+    # --- plain RGB camera -------------------------------------------------
+    # Reliability MUST be Best Effort: the Astra driver publishes images with
+    # rmw_qos_profile_sensor_data. A Reliable subscriber never matches it and
+    # the panel just stays empty, which looks like a wrong topic name.
+    - Class: rviz_default_plugins/Image
+      Name: RGB Image
+      Enabled: true
+      Topic:
+        Value: /camera/color/image_raw
+        Depth: 5
+        Reliability Policy: Best Effort
+        Durability Policy: Volatile
+      Max Value: 1
+      Min Value: 0
+      Normalize Range: true
+    # --- depth as a 2D image ---------------------------------------------
+    # 16UC1 depth is in millimetres, so raw values run into the thousands.
+    # Leave "Normalize Range" on, or the panel looks solid white/black.
+    # This view is for "is depth arriving at all", not for measuring.
+    - Class: rviz_default_plugins/Image
+      Name: Depth Image
+      Enabled: true
+      Topic:
+        Value: /camera/depth/image_raw
+        Depth: 5
+        Reliability Policy: Best Effort
+        Durability Policy: Volatile
+      Normalize Range: true
+    # --- infrared (present on Astra units, harmless if absent) ------------
+    - Class: rviz_default_plugins/Image
+      Name: IR Image
+      Enabled: false
+      Topic:
+        Value: /camera/ir/image_raw
+        Depth: 5
+        Reliability Policy: Best Effort
+        Durability Policy: Volatile
+      Normalize Range: true
+    # --- depth as a 3D point cloud ---------------------------------------
+    # Published by the PointCloudXyzNode component that dabai.launch.py starts.
+    # Coloured by distance along the optical Z axis.
+    - Class: rviz_default_plugins/PointCloud2
+      Name: Depth Cloud (xyz)
+      Enabled: true
+      Topic:
+        Value: /camera/depth/points
+        Depth: 5
+        Reliability Policy: Best Effort
+        Durability Policy: Volatile
+      Style: Points
+      Size (Pixels): 2
+      Alpha: 1
+      Color Transformer: AxisColor
+      Axis: Z
+      Use rainbow: true
+      Autocompute Value Bounds: true
+    # --- depth point cloud with real RGB colour --------------------------
+    # From PointCloudXyzrgbNode. Needs colour + depth + color/camera_info to
+    # line up in time, so it can be emptier than the plain xyz cloud.
+    - Class: rviz_default_plugins/PointCloud2
+      Name: Depth Cloud (rgb)
+      Enabled: false
+      Topic:
+        Value: /camera/depth/color/points
+        Depth: 5
+        Reliability Policy: Best Effort
+        Durability Policy: Volatile
+      Style: Points
+      Size (Pixels): 2
+      Alpha: 1
+      Color Transformer: RGB8
+    # --- our own filtered output, for comparison --------------------------
+    - Class: rviz_default_plugins/PointCloud2
+      Name: TerrainFilteredPoints
+      Enabled: false
+      Topic:
+        Value: /terrain/points_filtered
+        Depth: 1
+        Reliability Policy: Reliable
+      Style: Points
+      Size (Pixels): 2
+      Color Transformer: FlatColor
+      Color: 120; 200; 255
+  Tools:
+    - Class: rviz_default_plugins/MoveCamera
+    - Class: rviz_default_plugins/FocusCamera
+    - Class: rviz_default_plugins/Measure
+  Views:
+    Current:
+      Class: rviz_default_plugins/Orbit
+      Name: Current View
+      Distance: 2.5
+      Pitch: 0.3
+      Yaw: 3.14
+      Focal Point:
+        X: 0
+        Y: 0
+        Z: 1.0
+      Target Frame: <Fixed Frame>
+Window Geometry:
+  Height: 900
+  Width: 1600
+  Displays:
+    collapsed: false
+  RGB Image:
+    collapsed: false
+  Depth Image:
+    collapsed: false

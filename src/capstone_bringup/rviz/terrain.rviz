@@ -1,0 +1,112 @@
+Panels:
+  - Class: rviz_common/Displays
+    Name: Displays
+    Property Tree Widget:
+      Expanded:
+        - /Global Options1
+        - /Traversability1
+        - /ElevationCloud1
+      Splitter Ratio: 0.5
+  - Class: rviz_common/Views
+    Name: Views
+Visualization Manager:
+  Class: ""
+  Name: root
+  Global Options:
+    Background Color: 48; 48; 48
+    Fixed Frame: odom
+    Frame Rate: 30
+  Displays:
+    - Class: rviz_default_plugins/Grid
+      Name: Grid
+      Enabled: true
+      Cell Size: 0.5
+      Plane Cell Count: 20
+      Color: 100; 100; 100
+      Reference Frame: <Fixed Frame>
+    - Class: rviz_default_plugins/TF
+      Name: TF
+      Enabled: true
+      Marker Scale: 0.3
+      Show Names: true
+      Show Axes: true
+    # Sensor points after unit/validity filtering, already in the map frame.
+    - Class: rviz_default_plugins/PointCloud2
+      Name: FilteredPoints
+      Enabled: true
+      Topic:
+        Value: /terrain/points_filtered
+        Depth: 1
+        Reliability Policy: Reliable
+      Style: Points
+      Size (Pixels): 2
+      Color Transformer: FlatColor
+      Color: 120; 200; 255
+      Alpha: 0.6
+    # The elevation map: one point per OBSERVED cell. Every layer is a field,
+    # so switching "Channel Name" shows height / slope_deg / roughness_m /
+    # step_m / age_sec / status without republishing anything.
+    - Class: rviz_default_plugins/PointCloud2
+      Name: ElevationCloud
+      Enabled: true
+      Topic:
+        Value: /terrain/elevation_cloud
+        Depth: 1
+        Reliability Policy: Reliable
+      Style: Boxes
+      Size (m): 0.05
+      Color Transformer: Intensity
+      Channel Name: slope_deg
+      Use rainbow: true
+      Min Intensity: 0
+      Max Intensity: 30
+      Alpha: 1
+    # 0 = GEOMETRICALLY_CLEAR, 50 = CAUTION, 100 = BLOCKED, -1 = UNKNOWN.
+    # RViz renders -1 as transparent, so unknown areas read as "no data".
+    - Class: rviz_default_plugins/Map
+      Name: Traversability
+      Enabled: true
+      Topic:
+        Value: /terrain/traversability
+        Depth: 1
+        Reliability Policy: Reliable
+      Color Scheme: map
+      Draw Behind: false
+      Alpha: 0.7
+    # Explicit grey tiles over every UNKNOWN cell, so "unobserved" is visible
+    # rather than looking like empty free space.
+    - Class: rviz_default_plugins/MarkerArray
+      Name: UnknownCells
+      Enabled: true
+      Topic:
+        Value: /terrain/debug_markers
+        Depth: 1
+        Reliability Policy: Reliable
+    - Class: rviz_default_plugins/Image
+      Name: RawDepth
+      Enabled: false
+      Topic:
+        Value: /camera/depth/image_raw
+        Depth: 1
+        Reliability Policy: Best Effort
+  Tools:
+    - Class: rviz_default_plugins/MoveCamera
+    - Class: rviz_default_plugins/FocusCamera
+    - Class: rviz_default_plugins/Measure
+  Views:
+    Current:
+      Class: rviz_default_plugins/Orbit
+      Name: Current View
+      Distance: 3.5
+      Pitch: 0.85
+      Yaw: 3.6
+      Focal Point:
+        X: 0.5
+        Y: 0
+        Z: 0
+      Target Frame: <Fixed Frame>
+Window Geometry:
+  Height: 900
+  Width: 1400
+  Displays:
+    collapsed: false

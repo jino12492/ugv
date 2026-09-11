@@ -1,0 +1,53 @@
+# Device config TEMPLATE for the LIMO Pro. NOT VALIDATED - do not run this on
+# hardware until every UNKNOWN below has been measured and filled in.
+#
+# The LIMO Pro's onboard computer is confirmed to be an NVIDIA Jetson Orin
+# Nano (CPU architecture: arm64/aarch64, not x86_64). It has a CUDA-capable
+# GPU that this project deliberately does not use (CPU-only by design). The
+# installed JetPack version (which pins Ubuntu 20.04 vs 22.04) and the active
+# ROS distro are still UNKNOWN - confirm on the robot, see docs/limo_deployment.md.
+#
+# How to fill each field is listed in docs/limo_deployment.md.
+/**:
+  ros__parameters:
+    # UNKNOWN: confirm with `ros2 topic list` / `ros2 topic info -v` on the robot.
+    # The repo vendors ros2_astra_camera, so the real names are most likely
+    # under /camera/..., but that has NOT been verified on this hardware.
+    input_mode: "depth"
+    depth_topic: "UNKNOWN_SET_ME"
+    camera_info_topic: "UNKNOWN_SET_ME"
+    pointcloud_topic: "UNKNOWN_SET_ME"
+    # UNKNOWN: read the publisher's QoS with `ros2 topic info -v <topic>`.
+    input_qos: "sensor"
+
+    # UNKNOWN: confirm the odometry/EKF frame actually published on the robot.
+    map_frame: "odom"
+    robot_frame: "base_link"
+
+    # Keep false until the robot's 3D attitude source is understood. A 2D
+    # odometry that pins z/roll/pitch cannot justify multi-frame accumulation
+    # on sloped ground.
+    accumulate: false
+
+    # UNKNOWN: the mount MUST come from URDF/robot_state_publisher on the real
+    # robot. Do not enable camera_mount_tf on hardware that already publishes
+    # this transform - two publishers for one edge corrupts TF.
+    mount_down_angle_deg: 30.0          # given by the user, re-measure to confirm
+    lens_height_above_ground_m: 0.20    # given by the user, re-measure to confirm
+    body_translation_x: 0.0             # UNKNOWN - measure from base_link origin
+    body_translation_y: 0.0             # UNKNOWN - measure from base_link origin
+    body_translation_z: 0.0             # UNKNOWN - NOT the 0.20 figure above
+    body_translation_calibrated: false
+
+    # Stays false until the mount is measured on the real robot.
+    calibration_validated: false
+
+    # UNKNOWN: measure the LIMO Pro footprint, ground clearance and the
+    # climbable step/slope before turning these on.
+    terrain:
+      inflation_radius_m: 0.0
+      footprint_validated: false
+
+    # UNKNOWN: the Astra depth range on this unit has not been measured.
+    min_depth_m: 0.10
+    max_depth_m: 4.00

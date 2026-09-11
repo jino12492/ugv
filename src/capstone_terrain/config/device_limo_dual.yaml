@@ -1,0 +1,93 @@
+# Two-camera LIMO Pro config TEMPLATE. NOT VALIDATED on hardware.
+#
+# The LIMO Pro's onboard computer is confirmed to be an NVIDIA Jetson Orin
+# Nano (arm64/aarch64, CUDA-capable GPU present but deliberately unused).
+# Installed JetPack/Ubuntu version and active ROS distro are still UNKNOWN.
+# With two USB cameras on this board, also check `lsusb -t` on the robot to
+# confirm the two cameras land on different USB buses/controllers - not done
+# here (no hardware access).
+#
+# The body_translation_z values below are DERIVED, not guessed:
+#
+#   base_footprint -> base_link  z = 0.150 m
+#       measured by expanding src/limo_ros2/limo_description/urdf/
+#       limo_four_diff.xacro and reading the TF that robot_state_publisher
+#       builds from it.
+#
+#   floor camera  : lens 0.20 m above the floor -> body z = 0.20 - 0.150 = 0.050
+#   person camera : lens 0.30 m above the floor -> body z = 0.30 - 0.150 = 0.150
+#
+# Writing the floor-referenced height (0.20 / 0.30) straight into
+# body_translation_z would place each camera 0.150 m too high.
+#
+# STILL UNKNOWN and must be measured on the robot:
+#   * body_translation_x / y for BOTH cameras
+#   * the real base_link height, if this robot differs from the stock URDF
+#   * the real depth topic names and optical frame names of each unit
+#   * each sensor's minimum and maximum measuring distance
+#
+# Verify before trusting anything here:
+#   ros2 run tf2_ros tf2_echo base_footprint base_link
+#   ros2 run capstone_bringup limo_camera_check.py
+
+# NODE KEY: this section is keyed by NODE NAME, not `/**`, on purpose.
+# ROS 2 resolves a node-name section over a wildcard one no matter what order
+# the parameter files come in, and no matter whether the wildcard came from a
+# launch dict or a command-line -p. So a launch file cannot override anything
+# written here. Values that a launch argument must be able to change are passed
+# by synthetic_dual_demo.launch.py through its own params file keyed by the same
+# node name, which is the only thing that actually wins.
+terrain_mapper:
+  ros__parameters:
+    # The floor map is fed by BOTH cameras. Set person.enabled to false to fall
+    # back to the floor camera alone.
+    cameras: ["floor", "person"]
+
+    map_frame: "odom"
+    robot_frame: "base_link"
+    accumulate: false
+    calibration_validated: false
+
+    floor.input_mode: "depth"
+    floor.depth_topic: "UNKNOWN_SET_ME"
+    floor.camera_info_topic: "UNKNOWN_SET_ME"
+    floor.input_qos: "sensor"
+    floor.camera_info_qos: "sensor"
+    # RAISE THIS to the sensor's true minimum measuring distance. With a 0.6 m
+    # minimum, a 0.20 m / 30 deg mount sees nothing closer than ~0.57 m ahead.
+    floor.min_depth_m: 0.10
+    floor.max_depth_m: 4.00
+
+    person.input_mode: "depth"
+    person.depth_topic: "UNKNOWN_SET_ME"
+    person.camera_info_topic: "UNKNOWN_SET_ME"
+    person.input_qos: "sensor"
+    person.camera_info_qos: "sensor"
+    person.min_depth_m: 0.10
+    person.max_depth_m: 4.00
+
+    terrain:
+      inflation_radius_m: 0.0
+      footprint_validated: false
+
+floor_camera_mount_tf:
+  ros__parameters:
+    parent_frame: "base_link"
+    child_frame: "UNKNOWN_SET_ME"      # what the driver stamps on the depth image
+    mount_down_angle_deg: 30.0
+    lens_height_above_ground_m: 0.20
+    body_translation_x: 0.0            # UNKNOWN - measure
+    body_translation_y: 0.0            # UNKNOWN - measure
+    body_translation_z: 0.050          # derived: 0.20 - 0.150
+    body_translation_calibrated: false
+
+person_camera_mount_tf:
+  ros__parameters:
+    parent_frame: "base_link"
+    child_frame: "UNKNOWN_SET_ME"
+    mount_down_angle_deg: 0.0
+    lens_height_above_ground_m: 0.30
+    body_translation_x: 0.0            # UNKNOWN - measure
+    body_translation_y: 0.0            # UNKNOWN - measure
+    body_translation_z: 0.150          # derived: 0.30 - 0.150
+    body_translation_calibrated: false

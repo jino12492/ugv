@@ -1,0 +1,24 @@
+person_detector:
+  ros__parameters:
+    # Safe default: detection is OFF. This node must never block or be
+    # required by the floor/terrain pipeline.
+    enable_person_detection: false
+
+    # MUST be measured/set on real hardware: the actual topic the
+    # front-facing RGB camera driver publishes sensor_msgs/Image on.
+    image_topic: "/person_camera/image_raw"
+
+    # "null" (default, no inference) or "onnx" (requires onnxruntime
+    # and a real weights file, neither of which is available in this
+    # environment).
+    backend: "null"
+
+    # MUST be measured/set on real hardware: absolute path to a real
+    # ONNX YOLO-style weights file. Left empty on purpose -- no
+    # weights are available in this environment.
+    weights_path: ""
+
+    score_threshold: 0.5
+
+    # "sensor" (BEST_EFFORT, depth 5) or "reliable" (RELIABLE, depth 5)
+    input_qos: "sensor"

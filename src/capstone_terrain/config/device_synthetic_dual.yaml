@@ -1,0 +1,89 @@
+# Two-camera synthetic device config.
+#
+# EVERYTHING HERE IS A SYNTHETIC ASSUMPTION. It must never be loaded in a
+# live-sensor run.
+#
+# Camera roles:
+#   floor  - 0.20 m above the floor, looking 30 deg DOWN. Near-field terrain.
+#   person - 0.30 m above the floor, looking straight AHEAD. Person perception,
+#            and it also happens to see the floor further out than the floor
+#            camera does.
+#
+# SYNTHETIC-ONLY SIMPLIFICATION: base_link is placed ON the floor (z = 0), so
+# each camera's body-frame z equals its floor-referenced lens height. That
+# coincidence does NOT hold on the real LIMO Pro, where base_link sits 0.150 m
+# above the ground (measured from the vendored URDF). See device_limo_dual.yaml.
+
+# NODE KEY: this section is keyed by NODE NAME, not `/**`, on purpose.
+# ROS 2 resolves a node-name section over a wildcard one no matter what order
+# the parameter files come in, and no matter whether the wildcard came from a
+# launch dict or a command-line -p. So a launch file cannot override anything
+# written here. Values that a launch argument must be able to change are passed
+# by synthetic_dual_demo.launch.py through its own params file keyed by the same
+# node name, which is the only thing that actually wins.
+terrain_mapper:
+  ros__parameters:
+    cameras: ["floor", "person"]
+
+    map_frame: "odom"
+    robot_frame: "base_link"
+    # With more than one camera the node disables per-frame clearing on its own
+    # so the two cameras can be fused; freshness comes from map.ttl_sec.
+    accumulate: false
+    calibration_validated: false
+
+    floor.input_mode: "depth"
+    floor.depth_topic: "/floor_camera/depth/image_raw"
+    floor.camera_info_topic: "/floor_camera/depth/camera_info"
+    floor.pointcloud_topic: "/floor_camera/depth/points"
+    floor.input_qos: "sensor"
+    floor.camera_info_qos: "sensor"
+    floor.min_depth_m: 0.10
+    floor.max_depth_m: 4.00
+    floor.depth_subsample: 2
+
+    person.input_mode: "depth"
+    person.depth_topic: "/person_camera/depth/image_raw"
+    person.camera_info_topic: "/person_camera/depth/camera_info"
+    person.pointcloud_topic: "/person_camera/depth/points"
+    person.input_qos: "sensor"
+    person.camera_info_qos: "sensor"
+    person.min_depth_m: 0.10
+    person.max_depth_m: 4.00
+    person.depth_subsample: 2
+
+floor_camera_mount_tf:
+  ros__parameters:
+    parent_frame: "base_link"
+    child_frame: "floor_camera_depth_optical_frame"
+    mount_down_angle_deg: 30.0
+    lens_height_above_ground_m: 0.20
+    body_translation_x: 0.10
+    body_translation_y: 0.00
+    body_translation_z: 0.20      # SYNTHETIC ONLY: base_link is on the floor
+    body_translation_calibrated: false
+
+person_camera_mount_tf:
+  ros__parameters:
+    parent_frame: "base_link"
+    child_frame: "person_camera_depth_optical_frame"
+    mount_down_angle_deg: 0.0     # straight ahead
+    lens_height_above_ground_m: 0.30
+    body_translation_x: 0.10
+    body_translation_y: 0.00
+    body_translation_z: 0.30      # SYNTHETIC ONLY: base_link is on the floor
+    body_translation_calibrated: false
+
+# Truth reference for the person camera. Used only by the synthetic generator
+# so that a deliberate mount-measurement error can be injected into the
+# BELIEVED transform without also moving the simulated camera.
+person_camera_true_mount_tf:
+  ros__parameters:
+    parent_frame: "base_link"
+    child_frame: "person_camera_true_optical_frame"
+    mount_down_angle_deg: 0.0
+    lens_height_above_ground_m: 0.30
+    body_translation_x: 0.10
+    body_translation_y: 0.00
+    body_translation_z: 0.30
+    body_translation_calibrated: false

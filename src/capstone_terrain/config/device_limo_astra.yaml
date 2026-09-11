@@ -1,0 +1,80 @@
+# LIMO Pro + vendored ros2_astra_camera (Orbbec/Astra) device config.
+#
+# The LIMO Pro's onboard computer is confirmed to be an NVIDIA Jetson Orin
+# Nano (arm64/aarch64, CUDA-capable GPU present but deliberately unused -
+# this project stays CPU-only). Installed JetPack/Ubuntu version and active
+# ROS distro are still UNKNOWN - confirm on the robot.
+#
+# PROVENANCE: the values below were READ FROM THE VENDOR SOURCE in this repo
+# (/home/a/UGV/src/ros2_astra_camera), not guessed and not measured on hardware:
+#
+#   ob_camera_node.cpp:229  encoding_[DEPTH] = TYPE_16UC1        -> millimetres
+#   ob_camera_node.cpp:301  topic = name + "/image_raw"          -> depth/image_raw
+#   ob_camera_node.cpp:304  topic = name + "/camera_info"        -> depth/camera_info
+#   ob_camera_node.cpp:303  image_transport, rmw_qos_profile_sensor_data -> BEST_EFFORT
+#   ob_camera_node.cpp:306  create_publisher<CameraInfo>(topic, QoS{1}.best_effort()) -> BEST_EFFORT
+#   ob_camera_node.cpp:253  optical_frame_id = camera_name + "_<stream>_optical_frame"
+#   ob_camera_node.cpp:445  depth_align ? colour optical frame : depth optical frame
+#   params/dabai_params.yaml  camera_name: "camera", depth 640x400@30,
+#                             depth_align: true, publish_tf: False
+#
+# The launch files put the node in namespace "camera", so the topics resolve to
+# /camera/depth/image_raw and /camera/depth/camera_info.
+#
+# STILL UNVERIFIED ON HARDWARE. Run the preflight before trusting any of it:
+#   ros2 run capstone_bringup limo_camera_check.py
+/**:
+  ros__parameters:
+    input_mode: "depth"
+    depth_topic: "/camera/depth/image_raw"
+    camera_info_topic: "/camera/depth/camera_info"
+
+    # The Astra driver publishes BOTH the depth image and its CameraInfo as
+    # BEST_EFFORT. A reliable subscriber would never match them.
+    input_qos: "sensor"
+    camera_info_qos: "sensor"
+
+    # UNKNOWN: confirm the odometry frame actually published on the robot
+    # (limo_base / EKF). If no odom exists, keep accumulate false and the
+    # mapper will still work single-frame against base_link.
+    map_frame: "odom"
+    robot_frame: "base_link"
+
+    # Single frame until the robot's 3D attitude source is understood.
+    accumulate: false
+
+    # --- depth validity gate ---
+    # WARNING, READ THIS: Astra-class sensors have a minimum measuring distance
+    # (commonly quoted around 0.6 m for Dabai, UNVERIFIED for your unit). With
+    # the lens 0.20 m above the floor looking 30 deg down, a large part of the
+    # lower image is CLOSER than that and will come back as invalid depth.
+    # Compute your actual usable band before mounting:
+    #   ros2 run capstone_bringup limo_camera_check.py --geometry
+    # Then set min_depth_m to the sensor's real minimum, not to 0.10.
+    min_depth_m: 0.10      # MEASURE AND RAISE THIS to the sensor's true minimum
+    max_depth_m: 4.00      # UNKNOWN for this unit
+    depth_subsample: 2
+
+    # --- camera mount ---
+    # Given by the user, still to be re-measured on the robot:
+    mount_down_angle_deg: 30.0
+    lens_height_above_ground_m: 0.20
+    # UNKNOWN - measure from the base_link ORIGIN, which is NOT the floor.
+    # This is a DIFFERENT number from lens_height_above_ground_m above.
+    body_translation_x: 0.0
+    body_translation_y: 0.0
+    body_translation_z: 0.0
+    body_translation_calibrated: false
+
+    # child_frame must match what the driver actually stamps on the depth image.
+    # dabai_params.yaml ships depth_align: true, in which case the driver stamps
+    # the depth image with the COLOUR optical frame. Verify with:
+    #   ros2 topic echo /camera/depth/image_raw --field header --once
+    parent_frame: "base_link"
+    child_frame: "camera_depth_optical_frame"
+
+    calibration_validated: false
+
+    terrain:
+      inflation_radius_m: 0.0
+      footprint_validated: false

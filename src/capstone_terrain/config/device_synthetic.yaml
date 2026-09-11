@@ -1,0 +1,29 @@
+# Device config for the laptop-only synthetic demo.
+#
+# Everything in this file is a SYNTHETIC ASSUMPTION. None of it describes the
+# real LIMO Pro. It must never be loaded in a live-sensor run.
+/**:
+  ros__parameters:
+    input_mode: "depth"
+    depth_topic: "/camera/depth/image_raw"
+    camera_info_topic: "/camera/depth/camera_info"
+    input_qos: "sensor"
+
+    map_frame: "odom"
+    robot_frame: "base_link"
+
+    # Single-frame by default: honest for a stationary demo, and it keeps the
+    # first validation independent of any odometry quality.
+    accumulate: false
+
+    # SYNTHETIC: base_link is placed on the floor, so the camera's body-frame z
+    # happens to equal the floor-to-lens height here. That coincidence does NOT
+    # hold on the real robot.
+    mount_down_angle_deg: 30.0
+    lens_height_above_ground_m: 0.20
+    body_translation_x: 0.10
+    body_translation_y: 0.00
+    body_translation_z: 0.20
+    body_translation_calibrated: false
+
+    calibration_validated: false

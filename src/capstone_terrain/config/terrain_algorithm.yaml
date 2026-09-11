@@ -1,0 +1,57 @@
+# Algorithm parameters shared by EVERY run mode (synthetic / bag / live / robot).
+#
+# Device-specific values (topic names, frames, calibration, mount) live in the
+# device_*.yaml files instead, so that a synthetic assumption can never leak
+# into a real-sensor run.
+#
+# THRESHOLD WARNING: the slope / step / roughness limits below were chosen so
+# the synthetic test scenes exercise every branch. They are NOT measured LIMO
+# Pro driving limits. Do not treat them as safety-certified values.
+/**:
+  ros__parameters:
+    # ---- depth validity gate ----
+    min_depth_m: 0.10
+    max_depth_m: 4.00
+    # Use every Nth pixel in u and v. Measured on an x86_64 laptop with a
+    # 640x400 depth stream, an OPTIMISED (-O3) build and a 60x40 map:
+    #   subsample=1 (256k pts) -> 10.0 Hz, 14.3% of one core
+    #   subsample=2 ( 64k pts) -> 10.0 Hz,  5.5%
+    #   subsample=4 ( 16k pts) -> 10.0 Hz,  3.2%
+    # There is plenty of headroom, so 2 is a conservative default that leaves
+    # room for the real camera driver and a second camera.
+    #
+    # BUILD FLAGS MATTER FAR MORE THAN THIS VALUE: the same code at -O0 manages
+    # only 2 Hz at 101% CPU. capstone_terrain defaults CMAKE_BUILD_TYPE to
+    # Release for that reason. Measure on the robot with:
+    #   ros2 run capstone_bringup mapper_benchmark.py --sweep-subsample
+    depth_subsample: 2
+
+    # ---- rolling local elevation map ----
+    map:
+      resolution: 0.05          # m per cell
+      size_x: 3.0               # m of MEMORY window, not observed coverage
+      size_y: 2.0
+      ttl_sec: 3.0              # observations older than this expire to UNKNOWN
+      min_observations: 2       # cells with fewer points stay UNKNOWN
+      vertical_conflict_m: 0.04 # spread above this = cell straddles a vertical face
+
+    # ---- geometric terrain analysis ----
+    terrain:
+      fit_radius_cells: 2
+      min_fit_cells: 6
+      caution_slope_deg: 10.0
+      max_slope_deg: 20.0
+      caution_roughness_m: 0.010
+      max_roughness_m: 0.025
+      caution_step_m: 0.020
+      max_step_m: 0.040
+      # 0.0 = per-cell result only. The LIMO Pro footprint and safety margin
+      # are NOT measured, so footprint-aware inflation stays off by default.
+      inflation_radius_m: 0.0
+      footprint_validated: false
+
+    # ---- timing ----
+    update_rate_hz: 10.0        # TARGET; see docs/test_results.md for measured
+    tf_timeout_sec: 0.10
+    input_timeout_sec: 2.0
+    camera_info_max_age_sec: 0.0   # 0 = accept a cached CameraInfo of any age
