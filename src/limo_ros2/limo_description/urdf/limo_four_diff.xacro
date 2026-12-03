@@ -246,7 +246,16 @@
         <right_joint>front_right_wheel</right_joint>
         <left_joint>rear_left_wheel</left_joint>
         <right_joint>rear_right_wheel</right_joint>
-        <wheel_separation>0.172</wheel_separation>
+        <!-- 바퀴 쌍이 둘(num_wheel_pairs=2)이면 폭과 지름도 쌍마다 하나씩 적어야 한다.
+             하나만 적으면 둘째 쌍(뒷바퀴)에 플러그인 기본값(폭 0.34, 지름 0.15)이 들어가
+             앞뒤 바퀴가 서로 다른 속도로 돌고, 전진 중에는 거의 회전하지 못한다.
+
+             폭은 실제 치수 0.172 가 아니라 유효 폭 0.42 를 쓴다. 4륜 미끄럼 조향은 바퀴가
+             옆으로 미끄러져야 돌 수 있어서, 실제 치수를 넣으면 명령한 회전 속도의 약 0.4배만
+             돈다(시뮬레이션 측정: 0.30 -> 0.09, 0.50 -> 0.19, 0.90 -> 0.37 rad/s). -->
+        <wheel_separation>0.42</wheel_separation>
+        <wheel_separation>0.42</wheel_separation>
+        <wheel_diameter>0.09</wheel_diameter>
         <wheel_diameter>0.09</wheel_diameter>
         <max_wheel_torque>20</max_wheel_torque>
         <max_wheel_acceleration>1.0</max_wheel_acceleration>

@@ -1,0 +1,47 @@
+# 추종 시연(follow_demo.launch.py)용 설정
+
+limo_follower:
+  ros__parameters:
+    target_distance: 1.5      # 카메라가 낮아 1 m 에서는 다리만 보인다. 상체가 잡히는 거리로 둔다.
+    p_gain_linear: 0.8
+    p_gain_angular: 1.2
+
+limo_trail_follower:
+  ros__parameters:
+    target_distance: 1.5
+    lookahead: 0.6
+    p_gain_linear: 1.0
+    p_gain_angular: 2.0
+    max_linear: 0.5
+    max_angular: 1.0
+    odom_topic: /odometry
+
+limo_obstacle_avoidance:
+  ros__parameters:
+    box_x_min: 0.01
+    # 라이다 최소 측정 거리가 0.3 m 라서, 원래 값 0.3 이면 상자 안에 점이 거의 들어오지 않는다.
+    box_x_max: 0.40
+    box_y_min: -0.15
+    box_y_max: 0.15
+
+person_perception_gt:
+  ros__parameters:
+    half_fov: 0.6
+    max_range: 6.0
+    noise_std: 0.03
+
+person_perception_rgbd:
+  ros__parameters:
+    score_threshold: 0.45
+    max_range: 6.0
+    lost_timeout: 1.0
+
+mission_manager:
+  ros__parameters:
+    stop_hold_sec: 6.0
+    min_follow_dist: 5.0
+    return_timeout_sec: 180.0
+
+demo_recorder:
+  ros__parameters:
+    target_distance: 1.5
