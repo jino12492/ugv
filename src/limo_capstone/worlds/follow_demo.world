@@ -1,0 +1,323 @@
+<?xml version="1.0" ?>
+<sdf version="1.6">
+  <world name="follow_demo">
+    <!-- Lighting -->
+    <light name="sun" type="directional">
+      <cast_shadows>1</cast_shadows>
+      <pose>0 0 10 0 0 0</pose>
+      <diffuse>0.8 0.8 0.8 1</diffuse>
+      <specular>0.2 0.2 0.2 1</specular>
+      <attenuation>
+        <range>1000</range>
+        <constant>0.9</constant>
+        <linear>0.01</linear>
+        <quadratic>0.001</quadratic>
+      </attenuation>
+      <direction>-0.5 0.1 -0.9</direction>
+    </light>
+
+    <!-- Ground Plane -->
+    <include>
+      <uri>model://ground_plane</uri>
+    </include>
+
+    <!-- Physics -->
+    <physics type="ode">
+      <max_step_size>0.003</max_step_size>
+      <real_time_factor>1.0</real_time_factor>
+      <real_time_update_rate>333</real_time_update_rate>
+    </physics>
+
+    <!-- ===== Walls: 6m x 8m indoor room ===== -->
+    <!-- North wall -->
+    <model name="wall_north">
+      <static>true</static>
+      <pose>0 4 0.5 0 0 0</pose>
+      <link name="link">
+        <collision name="collision">
+          <geometry><box><size>6 0.15 1.0</size></box></geometry>
+        </collision>
+        <visual name="visual">
+          <geometry><box><size>6 0.15 1.0</size></box></geometry>
+          <material>
+            <ambient>0.7 0.7 0.7 1</ambient>
+            <diffuse>0.7 0.7 0.7 1</diffuse>
+          </material>
+        </visual>
+      </link>
+    </model>
+
+    <!-- South wall -->
+    <model name="wall_south">
+      <static>true</static>
+      <pose>0 -4 0.5 0 0 0</pose>
+      <link name="link">
+        <collision name="collision">
+          <geometry><box><size>6 0.15 1.0</size></box></geometry>
+        </collision>
+        <visual name="visual">
+          <geometry><box><size>6 0.15 1.0</size></box></geometry>
+          <material>
+            <ambient>0.7 0.7 0.7 1</ambient>
+            <diffuse>0.7 0.7 0.7 1</diffuse>
+          </material>
+        </visual>
+      </link>
+    </model>
+
+    <!-- East wall -->
+    <model name="wall_east">
+      <static>true</static>
+      <pose>3 0 0.5 0 0 0</pose>
+      <link name="link">
+        <collision name="collision">
+          <geometry><box><size>0.15 8.15 1.0</size></box></geometry>
+        </collision>
+        <visual name="visual">
+          <geometry><box><size>0.15 8.15 1.0</size></box></geometry>
+          <material>
+            <ambient>0.7 0.7 0.7 1</ambient>
+            <diffuse>0.7 0.7 0.7 1</diffuse>
+          </material>
+        </visual>
+      </link>
+    </model>
+
+    <!-- West wall -->
+    <model name="wall_west">
+      <static>true</static>
+      <pose>-3 0 0.5 0 0 0</pose>
+      <link name="link">
+        <collision name="collision">
+          <geometry><box><size>0.15 8.15 1.0</size></box></geometry>
+        </collision>
+        <visual name="visual">
+          <geometry><box><size>0.15 8.15 1.0</size></box></geometry>
+          <material>
+            <ambient>0.7 0.7 0.7 1</ambient>
+            <diffuse>0.7 0.7 0.7 1</diffuse>
+          </material>
+        </visual>
+      </link>
+    </model>
+
+    <!-- ===== Interior obstacles ===== -->
+    <!-- Pillar 1 -->
+    <model name="pillar_1">
+      <static>true</static>
+      <pose>1.0 1.5 0.5 0 0 0</pose>
+      <link name="link">
+        <collision name="collision">
+          <geometry><box><size>0.5 0.5 1.0</size></box></geometry>
+        </collision>
+        <visual name="visual">
+          <geometry><box><size>0.5 0.5 1.0</size></box></geometry>
+          <material>
+            <ambient>0.4 0.2 0.1 1</ambient>
+            <diffuse>0.6 0.3 0.1 1</diffuse>
+          </material>
+        </visual>
+      </link>
+    </model>
+
+    <!-- Pillar 2 -->
+    <model name="pillar_2">
+      <static>true</static>
+      <pose>-1.5 -1.0 0.5 0 0 0</pose>
+      <link name="link">
+        <collision name="collision">
+          <geometry><box><size>0.5 0.5 1.0</size></box></geometry>
+        </collision>
+        <visual name="visual">
+          <geometry><box><size>0.5 0.5 1.0</size></box></geometry>
+          <material>
+            <ambient>0.4 0.2 0.1 1</ambient>
+            <diffuse>0.6 0.3 0.1 1</diffuse>
+          </material>
+        </visual>
+      </link>
+    </model>
+
+    <!-- L-shaped partition wall (horizontal part) -->
+    <model name="partition_h">
+      <static>true</static>
+      <pose>-0.5 2.0 0.5 0 0 0</pose>
+      <link name="link">
+        <collision name="collision">
+          <geometry><box><size>2.0 0.1 1.0</size></box></geometry>
+        </collision>
+        <visual name="visual">
+          <geometry><box><size>2.0 0.1 1.0</size></box></geometry>
+          <material>
+            <ambient>0.3 0.3 0.6 1</ambient>
+            <diffuse>0.4 0.4 0.8 1</diffuse>
+          </material>
+        </visual>
+      </link>
+    </model>
+
+    <!-- L-shaped partition wall (vertical part) -->
+    <model name="partition_v">
+      <static>true</static>
+      <pose>0.5 2.75 0.5 0 0 0</pose>
+      <link name="link">
+        <collision name="collision">
+          <geometry><box><size>0.1 1.5 1.0</size></box></geometry>
+        </collision>
+        <visual name="visual">
+          <geometry><box><size>0.1 1.5 1.0</size></box></geometry>
+          <material>
+            <ambient>0.3 0.3 0.6 1</ambient>
+            <diffuse>0.4 0.4 0.8 1</diffuse>
+          </material>
+        </visual>
+      </link>
+    </model>
+
+    <!-- Box obstacle (like a desk) -->
+    <model name="desk">
+      <static>true</static>
+      <pose>1.5 -2.5 0.35 0 0 0.3</pose>
+      <link name="link">
+        <collision name="collision">
+          <geometry><box><size>1.2 0.6 0.7</size></box></geometry>
+        </collision>
+        <visual name="visual">
+          <geometry><box><size>1.2 0.6 0.7</size></box></geometry>
+          <material>
+            <ambient>0.5 0.35 0.2 1</ambient>
+            <diffuse>0.7 0.5 0.3 1</diffuse>
+          </material>
+        </visual>
+      </link>
+    </model>
+
+    <!-- Cylinder obstacle -->
+    <model name="cylinder_obs">
+      <static>true</static>
+      <pose>-1.0 2.5 0.5 0 0 0</pose>
+      <link name="link">
+        <collision name="collision">
+          <geometry><cylinder><radius>0.25</radius><length>1.0</length></cylinder></geometry>
+        </collision>
+        <visual name="visual">
+          <geometry><cylinder><radius>0.25</radius><length>1.0</length></cylinder></geometry>
+          <material>
+            <ambient>0.2 0.5 0.2 1</ambient>
+            <diffuse>0.3 0.7 0.3 1</diffuse>
+          </material>
+        </visual>
+      </link>
+    </model>
+
+    <!-- ===== 아래는 tools/make_follow_world.py 가 넣은 부분 ===== -->
+
+    <!-- 걷는 사람(구조대원 역). 충돌 형상이 없어 라이다에는 안 보이고 카메라에만 보인다. -->
+    <actor name="rescuer">
+      <pose>1.5 0.0 0 0 0 -0.7086</pose>
+      <skin>
+        <filename>walk.dae</filename>
+        <scale>1.0</scale>
+      </skin>
+      <animation name="walking">
+        <filename>walk.dae</filename>
+        <scale>1.0</scale>
+        <interpolate_x>true</interpolate_x>
+      </animation>
+      <script>
+        <loop>false</loop>
+        <delay_start>15.0</delay_start>
+        <auto_start>true</auto_start>
+        <trajectory id="0" type="walking" tension="0.5">
+          <waypoint><time>0.00</time><pose>1.500 0.000 0 0 0 -0.7086</pose></waypoint>
+          <waypoint><time>0.62</time><pose>1.690 -0.163 0 0 0 -0.7086</pose></waypoint>
+          <waypoint><time>1.25</time><pose>1.880 -0.325 0 0 0 -0.8432</pose></waypoint>
+          <waypoint><time>1.87</time><pose>2.045 -0.512 0 0 0 -1.1023</pose></waypoint>
+          <waypoint><time>2.50</time><pose>2.158 -0.734 0 0 0 -1.4009</pose></waypoint>
+          <waypoint><time>3.12</time><pose>2.200 -0.979 0 0 0 -1.8934</pose></waypoint>
+          <waypoint><time>3.73</time><pose>2.123 -1.209 0 0 0 -2.4938</pose></waypoint>
+          <waypoint><time>4.35</time><pose>1.925 -1.359 0 0 0 -2.7637</pose></waypoint>
+          <waypoint><time>4.97</time><pose>1.693 -1.451 0 0 0 -2.8902</pose></waypoint>
+          <waypoint><time>5.59</time><pose>1.451 -1.513 0 0 0 -2.9653</pose></waypoint>
+          <waypoint><time>6.22</time><pose>1.205 -1.557 0 0 0 -2.9509</pose></waypoint>
+          <waypoint><time>6.84</time><pose>0.960 -1.604 0 0 0 -2.8945</pose></waypoint>
+          <waypoint><time>7.47</time><pose>0.718 -1.666 0 0 0 -2.8266</pose></waypoint>
+          <waypoint><time>8.09</time><pose>0.480 -1.743 0 0 0 -2.7438</pose></waypoint>
+          <waypoint><time>8.72</time><pose>0.250 -1.840 0 0 0 -2.6572</pose></waypoint>
+          <waypoint><time>9.34</time><pose>0.029 -1.956 0 0 0 -2.5611</pose></waypoint>
+          <waypoint><time>9.97</time><pose>-0.180 -2.093 0 0 0 -2.4688</pose></waypoint>
+          <waypoint><time>10.59</time><pose>-0.376 -2.249 0 0 0 -2.5292</pose></waypoint>
+          <waypoint><time>11.22</time><pose>-0.580 -2.393 0 0 0 -2.6185</pose></waypoint>
+          <waypoint><time>11.84</time><pose>-0.797 -2.517 0 0 0 -2.7184</pose></waypoint>
+          <waypoint><time>12.47</time><pose>-1.025 -2.620 0 0 0 -2.8460</pose></waypoint>
+          <waypoint><time>13.09</time><pose>-1.263 -2.693 0 0 0 -3.0308</pose></waypoint>
+          <waypoint><time>13.71</time><pose>-1.511 -2.720 0 0 0 2.9509</pose></waypoint>
+          <waypoint><time>14.33</time><pose>-1.755 -2.673 0 0 0 2.5995</pose></waypoint>
+          <waypoint><time>14.95</time><pose>-1.968 -2.545 0 0 0 2.2898</pose></waypoint>
+          <waypoint><time>15.58</time><pose>-2.132 -2.357 0 0 0 2.0635</pose></waypoint>
+          <waypoint><time>16.20</time><pose>-2.250 -2.138 0 0 0 1.8892</pose></waypoint>
+          <waypoint><time>16.83</time><pose>-2.328 -1.900 0 0 0 1.7610</pose></waypoint>
+          <waypoint><time>17.45</time><pose>-2.375 -1.655 0 0 0 1.6562</pose></waypoint>
+          <waypoint><time>18.07</time><pose>-2.397 -1.406 0 0 0 1.5841</pose></waypoint>
+          <waypoint><time>18.70</time><pose>-2.400 -1.156 0 0 0 1.5660</pose></waypoint>
+          <waypoint><time>19.32</time><pose>-2.399 -0.906 0 0 0 1.5617</pose></waypoint>
+          <waypoint><time>19.95</time><pose>-2.397 -0.656 0 0 0 1.5579</pose></waypoint>
+          <waypoint><time>20.57</time><pose>-2.393 -0.406 0 0 0 1.5545</pose></waypoint>
+          <waypoint><time>21.20</time><pose>-2.389 -0.156 0 0 0 1.5514</pose></waypoint>
+          <waypoint><time>21.82</time><pose>-2.384 0.094 0 0 0 1.5486</pose></waypoint>
+          <waypoint><time>22.45</time><pose>-2.379 0.344 0 0 0 1.5461</pose></waypoint>
+          <waypoint><time>23.07</time><pose>-2.373 0.593 0 0 0 1.5391</pose></waypoint>
+          <waypoint><time>23.70</time><pose>-2.365 0.843 0 0 0 1.5304</pose></waypoint>
+          <waypoint><time>24.32</time><pose>-2.355 1.093 0 0 0 1.5191</pose></waypoint>
+          <waypoint><time>24.95</time><pose>-2.342 1.343 0 0 0 1.5068</pose></waypoint>
+          <waypoint><time>25.57</time><pose>-2.326 1.592 0 0 0 1.4923</pose></waypoint>
+          <waypoint><time>26.20</time><pose>-2.306 1.842 0 0 0 1.4737</pose></waypoint>
+          <waypoint><time>26.82</time><pose>-2.282 2.090 0 0 0 1.4280</pose></waypoint>
+          <waypoint><time>27.45</time><pose>-2.246 2.338 0 0 0 1.3107</pose></waypoint>
+          <waypoint><time>28.07</time><pose>-2.182 2.579 0 0 0 1.1472</pose></waypoint>
+          <waypoint><time>28.70</time><pose>-2.080 2.806 0 0 0 0.9215</pose></waypoint>
+          <waypoint><time>29.32</time><pose>-1.929 3.005 0 0 0 0.6556</pose></waypoint>
+          <waypoint><time>29.94</time><pose>-1.732 3.157 0 0 0 0.4318</pose></waypoint>
+          <waypoint><time>30.57</time><pose>-1.505 3.261 0 0 0 0.2467</pose></waypoint>
+          <waypoint><time>31.19</time><pose>-1.263 3.322 0 0 0 0.1030</pose></waypoint>
+          <waypoint><time>31.82</time><pose>-1.014 3.348 0 0 0 0.0095</pose></waypoint>
+          <waypoint><time>32.44</time><pose>-0.764 3.350 0 0 0 0.0000</pose></waypoint>
+          <waypoint><time>33.07</time><pose>-0.514 3.350 0 0 0 0.0000</pose></waypoint>
+          <waypoint><time>33.60</time><pose>-0.300 3.350 0 0 0 0.0000</pose></waypoint>
+          <waypoint><time>34.60</time><pose>-0.300 3.350 0 0 0 0.0000</pose></waypoint>
+        </trajectory>
+      </script>
+    </actor>
+
+    <!-- 사람·로봇의 실제 위치를 ROS 로 내보낸다. 추종 성능 평가에만 쓴다. -->
+    <plugin name="gazebo_ros_state" filename="libgazebo_ros_state.so">
+      <ros>
+        <namespace>/gazebo</namespace>
+      </ros>
+      <update_rate>20.0</update_rate>
+    </plugin>
+
+    <!-- 발표용: 방 전체를 비스듬히 내려다보는 고정 카메라 -->
+    <model name="overview_cam">
+      <static>true</static>
+      <pose>0 -9.0 9.0 0 0.78 1.5708</pose>
+      <link name="link">
+        <sensor name="overview" type="camera">
+          <always_on>1</always_on>
+          <update_rate>10</update_rate>
+          <camera>
+            <horizontal_fov>0.80</horizontal_fov>
+            <image><width>960</width><height>720</height><format>R8G8B8</format></image>
+            <clip><near>0.1</near><far>60</far></clip>
+          </camera>
+          <plugin name="overview_cam_plugin" filename="libgazebo_ros_camera.so">
+            <ros><namespace>/overview</namespace></ros>
+            <camera_name>cam</camera_name>
+            <frame_name>overview_cam_link</frame_name>
+          </plugin>
+        </sensor>
+      </link>
+    </model>
+
+  </world>
+</sdf>

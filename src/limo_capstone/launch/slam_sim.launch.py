@@ -6,13 +6,16 @@ from launch.substitutions import LaunchConfiguration
 from launch.launch_description_sources import PythonLaunchDescriptionSource
 from launch_ros.actions import Node
 
+from limo_capstone.sim_compat import cartographer_config_dir, cartographer_node_package
+
 def generate_launch_description():
     pkg_capstone = get_package_share_directory('limo_capstone')
     pkg_limo_car = get_package_share_directory('limo_car')
     pkg_limo_desc = get_package_share_directory('limo_description')
 
     world_file = os.path.join(pkg_limo_car, 'worlds', 'slam_test.world')
-    cartographer_config_dir = os.path.join(pkg_capstone, 'config')
+    # conda 환경에서는 기본 설정 파일을 함께 모은 폴더로 바뀐다(sim_compat 참고)
+    carto_config_dir = cartographer_config_dir(os.path.join(pkg_capstone, 'config'))
     rviz_config = os.path.join(pkg_limo_car, 'rviz', 'slam.rviz')
 
     # --- Robot State Publisher (URDF) ---
@@ -51,14 +54,16 @@ def generate_launch_description():
 
     # --- Cartographer SLAM ---
     cartographer_node = Node(
-        package='cartographer_ros',
+        package=cartographer_node_package(),
         executable='cartographer_node',
         name='cartographer_node',
         output='screen',
         parameters=[{'use_sim_time': True}],
-        remappings=[('odom', '/odometry')],
+        # IMU 플러그인은 /imu/data 로 내보낸다. 이 연결이 없으면 Cartographer 가
+        # 'Queue waiting for data: (0, imu)' 에서 멈춰 지도가 만들어지지 않는다.
+        remappings=[('odom', '/odometry'), ('imu', '/imu/data')],
         arguments=[
-            '-configuration_directory', cartographer_config_dir,
+            '-configuration_directory', carto_config_dir,
             '-configuration_basename', 'limo_slam_sim.lua'
         ]
     )
