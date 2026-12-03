@@ -12,6 +12,7 @@
                               ros2 topic pub --once /mission/command std_msgs/msg/String "data: return"
     output_dir:=<폴더>        지도·영상·기록이 저장될 곳
     camera_pitch:=<rad>       카메라를 위로 든 각도
+    world:=follow_demo|follow_demo_terrain|follow_course   평지 방 / 낮은 언덕 방 / 4x16 m 복도 + 오르막 + 고원
 """
 import os
 
@@ -20,7 +21,7 @@ from launch import LaunchDescription
 from launch.actions import DeclareLaunchArgument, IncludeLaunchDescription
 from launch.conditions import IfCondition, LaunchConfigurationEquals
 from launch.launch_description_sources import PythonLaunchDescriptionSource
-from launch.substitutions import Command, LaunchConfiguration, PythonExpression
+from launch.substitutions import Command, LaunchConfiguration, PathJoinSubstitution, PythonExpression
 from launch_ros.actions import Node
 from launch_ros.parameter_descriptions import ParameterValue
 
@@ -29,7 +30,7 @@ from limo_capstone.sim_compat import cartographer_config_dir, cartographer_node_
 
 def generate_launch_description():
     pkg = get_package_share_directory('limo_capstone')
-    world = os.path.join(pkg, 'worlds', 'follow_demo.world')
+    world = PathJoinSubstitution([pkg, 'worlds', [LaunchConfiguration('world'), '.world']])
     xacro_file = os.path.join(pkg, 'urdf', 'limo_follow_sim.xacro')
     params = os.path.join(pkg, 'config', 'follow_demo.yaml')
     carto_dir = cartographer_config_dir(os.path.join(pkg, 'config'))
@@ -42,6 +43,8 @@ def generate_launch_description():
     camera_pitch = LaunchConfiguration('camera_pitch')
 
     args = [
+        DeclareLaunchArgument('world', default_value='follow_demo',
+                              choices=['follow_demo', 'follow_demo_terrain', 'follow_course']),
         DeclareLaunchArgument('gui', default_value='true'),
         DeclareLaunchArgument('rviz', default_value='true'),
         DeclareLaunchArgument('record', default_value='true'),
@@ -73,7 +76,9 @@ def generate_launch_description():
              name='cartographer_node', output='screen', parameters=[sim],
              remappings=[('odom', '/odometry'), ('imu', '/imu/data')],
              arguments=['-configuration_directory', carto_dir,
-                        '-configuration_basename', 'limo_slam_sim.lua']),
+                        '-configuration_basename', PythonExpression([
+                            "'limo_slam_course.lua' if '", LaunchConfiguration('world'),
+                            "' == 'follow_course' else 'limo_slam_sim.lua'"])]),
         Node(package='cartographer_ros', executable='cartographer_occupancy_grid_node',
              name='cartographer_occupancy_grid_node', output='screen', parameters=[sim],
              arguments=['-resolution', '0.05', '-publish_period_sec', '1.0']),
@@ -100,6 +105,9 @@ def generate_launch_description():
         Node(package='limo_capstone', executable='mission_manager', output='screen',
              parameters=[params, sim, {
                  'output_dir': output_dir,
+                 'return_params': PythonExpression([
+                     "'nav2_return_course.yaml' if '", LaunchConfiguration('world'),
+                     "' == 'follow_course' else 'nav2_return.yaml'"]),
                  'auto_return': ParameterValue(LaunchConfiguration('auto_return'), value_type=bool)}]),
 
         # 영상 오른쪽 아래 칸: rgbd 면 검출 상자가 그려진 영상, gt 면 카메라 원본

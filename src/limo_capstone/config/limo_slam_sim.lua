@@ -34,6 +34,9 @@ TRAJECTORY_BUILDER_2D.min_range = 0.12
 TRAJECTORY_BUILDER_2D.max_range = 8.0
 TRAJECTORY_BUILDER_2D.missing_data_ray_length = 0.1
 TRAJECTORY_BUILDER_2D.use_imu_data = true
+-- 언덕에서 로봇이 숙이면 라이다가 바닥을 찍는다. 중력 기준 imu_link(지면 위 약 0.05 m)보다
+-- 3 cm 넘게 낮은 점은 바닥으로 보고 버린다. 평지에서는 모든 점이 +0.066 m 라 영향 없음.
+TRAJECTORY_BUILDER_2D.min_z = -0.03
 TRAJECTORY_BUILDER_2D.use_online_correlative_scan_matching = true
 TRAJECTORY_BUILDER_2D.motion_filter.max_angle_radians = math.rad(0.1)
 

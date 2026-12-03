@@ -13,13 +13,13 @@ from ament_index_python.packages import get_package_share_directory
 from launch import LaunchDescription
 from launch.actions import DeclareLaunchArgument, IncludeLaunchDescription
 from launch.launch_description_sources import PythonLaunchDescriptionSource
-from launch.substitutions import LaunchConfiguration
+from launch.substitutions import LaunchConfiguration, PathJoinSubstitution
 from launch_ros.actions import Node
 
 
 def generate_launch_description():
     pkg = get_package_share_directory('limo_capstone')
-    nav2_params = os.path.join(pkg, 'config', 'nav2_return.yaml')
+    nav2_params = PathJoinSubstitution([pkg, 'config', LaunchConfiguration('params')])
     map_yaml = LaunchConfiguration('map')
 
     map_server = Node(
@@ -39,5 +39,7 @@ def generate_launch_description():
 
     return LaunchDescription([
         DeclareLaunchArgument('map', description='저장한 지도 yaml 경로'),
+        DeclareLaunchArgument('params', default_value='nav2_return.yaml',
+                              description='config/ 안의 Nav2 설정 파일 이름'),
         map_server, map_lifecycle, navigation,
     ])

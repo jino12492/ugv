@@ -49,12 +49,14 @@ class MissionManager(Node):
         self.declare_parameter('stop_hold_sec', 6.0)      # 이만큼 서 있으면 추종이 끝난 것으로 본다
         self.declare_parameter('min_follow_dist', 5.0)    # 이만큼은 따라간 뒤에만 자동 복귀
         self.declare_parameter('return_launch', 'return_nav.launch.py')
+        self.declare_parameter('return_params', 'nav2_return.yaml')   # config/ 안의 Nav2 설정 파일 이름
         self.declare_parameter('return_timeout_sec', 180.0)
         self.output_dir = self.get_parameter('output_dir').value
         self.auto_return = self.get_parameter('auto_return').value
         self.stop_hold_sec = self.get_parameter('stop_hold_sec').value
         self.min_follow_dist = self.get_parameter('min_follow_dist').value
         self.return_launch = self.get_parameter('return_launch').value
+        self.return_params = self.get_parameter('return_params').value
         self.return_timeout = self.get_parameter('return_timeout_sec').value
         os.makedirs(self.output_dir, exist_ok=True)
 
@@ -200,7 +202,8 @@ class MissionManager(Node):
                 self.get_logger().info(f'저장한 지도로 복귀 주행 묶음(Nav2) 실행 (시도 {attempt + 1}/3)')
                 log = open(os.path.join(self.output_dir, f'return_nav_{attempt + 1}.log'), 'w')
                 self.nav_proc = subprocess.Popen(
-                    ['ros2', 'launch', 'limo_capstone', self.return_launch, f'map:={base}.yaml'],
+                    ['ros2', 'launch', 'limo_capstone', self.return_launch, f'map:={base}.yaml',
+                     f'params:={self.return_params}'],
                     stdout=log, stderr=subprocess.STDOUT, start_new_session=True)
                 if self.wait_nav2_active(60.0):
                     ready = True
@@ -260,7 +263,8 @@ class MissionManager(Node):
         if not self.nav.wait_for_server(timeout_sec=timeout):
             return False
         while time.time() - t0 < timeout:
-            r = subprocess.run(['ros2', 'lifecycle', 'get', '/bt_navigator'],
+            # --no-daemon: ros2 daemon 이 망가져 있으면 이 질의가 계속 실패해 복귀를 못 한다(실제로 겪음)
+            r = subprocess.run(['ros2', 'lifecycle', 'get', '--no-daemon', '/bt_navigator'],
                                capture_output=True, text=True, timeout=15)
             if r.stdout.startswith('active'):
                 return True

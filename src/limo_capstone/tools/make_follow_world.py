@@ -7,14 +7,24 @@ limo_car/worlds/slam_test.world(6 m x 8 m 방)를 그대로 가져와 다음 세
   3. 위에서 내려다보는 카메라(/overview/cam/image_raw): 발표용 영상 기록.
 
 경로를 바꾸려면 ROUTE 만 고치고 다시 실행한다.
-    python3 tools/make_follow_world.py
+    python3 tools/make_follow_world.py            # 평지  -> worlds/follow_demo.world
+    python3 tools/make_follow_world.py --terrain  # 언덕·장애물 추가 -> worlds/follow_demo_terrain.world
+
+--terrain 에서 더하는 것 (HILLS, EXTRA_OBSTACLES)
+  - 낮은 언덕 2개: 오르막·평탄·내리막 상자 3개로 만든다. 높이는 라이다(지면 위 0.116 m)보다 낮아
+    평지에서는 라이다에 보이지 않는다. 로봇이 경사에서 앞으로 숙일 때 바닥을 찍는 점은
+    Cartographer 의 min_z 로 거른다(config/limo_slam_sim.lua).
+  - 잔해 상자·드럼통 장애물. 사람 경로와 충분히 떨어지게 두고, 실행 때 최소 거리를 출력한다.
+  - 사람(actor)의 높이를 언덕 높이에 맞춘다.
 """
 import math
 import os
+import sys
 
 HERE = os.path.dirname(os.path.abspath(__file__))
 SRC = os.path.join(HERE, '..', '..', 'limo_ros2', 'limo_car', 'worlds', 'slam_test.world')
-DST = os.path.join(HERE, '..', 'worlds', 'follow_demo.world')
+TERRAIN = '--terrain' in sys.argv
+DST = os.path.join(HERE, '..', 'worlds', 'follow_demo_terrain.world' if TERRAIN else 'follow_demo.world')
 
 # 사람이 걷는 경로(월드 좌표, m). 로봇은 (0, 0)에서 +x 를 보고 출발한다.
 # 동쪽 -> 책상 위쪽 -> 남쪽 -> 서쪽 벽 -> 칸막이 서쪽 틈 -> 칸막이 안쪽 방에서 멈춤.
@@ -49,6 +59,91 @@ BOXES = [
     ('wall_e', 3.0, 0.0, 0.075, 4.0),
     ('wall_w', -3.0, 0.0, 0.075, 4.0),
 ]
+
+# --- --terrain 전용 ---
+# 언덕: (이름, 중심 x, y, 진행 방향 'x'|'y', 가로 폭, 오르막 수평 길이, 꼭대기 길이, 높이)
+HILLS = [
+    ('hill_west', -2.37, -1.0, 'y', 1.10, 0.80, 0.60, 0.09),   # 서쪽 통로를 가로막는 언덕 (경사 약 6.4도)
+    ('hill_east', 2.25, -1.0, 'y', 1.00, 0.55, 0.30, 0.06),    # 동쪽 통로의 낮은 둔덕 (약 6.2도)
+]
+# 장애물: (이름, 종류 'box'|'cyl', 중심 x, y, 크기(box: 반폭 x, 반폭 y / cyl: 반지름), 높이, 색 RGB)
+EXTRA_OBSTACLES = [
+    ('rubble_1', 'box', 1.00, -0.65, (0.20, 0.15), 0.35, (0.45, 0.42, 0.38)),
+    ('barrel_1', 'cyl', -0.55, -1.45, (0.20,), 0.60, (0.75, 0.30, 0.10)),
+    ('barrel_2', 'cyl', -1.65, 0.90, (0.18,), 0.60, (0.15, 0.35, 0.65)),
+    ('rubble_2', 'box', 2.35, 2.40, (0.30, 0.25), 0.40, (0.45, 0.42, 0.38)),
+    ('rubble_3', 'box', 0.20, -3.30, (0.35, 0.20), 0.30, (0.45, 0.42, 0.38)),
+]
+if TERRAIN:
+    # 화면 없는 gzserver 는 위쪽 카메라 렌더링 준비에 시뮬레이션 시간 약 30 s 가 걸린다.
+    # 그 전에 걷기 시작하면 발표 영상 앞부분이 빠지므로 더 기다렸다 출발한다.
+    DELAY_START = 40.0
+    for n, kind, cx, cy, size, _, _ in EXTRA_OBSTACLES:
+        hx, hy = (size[0], size[0]) if kind == 'cyl' else size
+        BOXES.append((n, cx, cy, hx, hy))
+
+
+def hill_height(x, y):
+    """(x, y) 지면 높이. 언덕 밖이면 0."""
+    if not TERRAIN:
+        return 0.0
+    for _, cx, cy, axis, width, run, top, h in HILLS:
+        u, v = (y - cy, x - cx) if axis == 'y' else (x - cx, y - cy)
+        if abs(v) > width / 2:
+            continue
+        a = abs(u)
+        if a <= top / 2:
+            return h
+        if a <= top / 2 + run:
+            return h * (1 - (a - top / 2) / run)
+    return 0.0
+
+
+def terrain_xml():
+    if not TERRAIN:
+        return ''
+    out = ['    <!-- ===== --terrain: 언덕과 장애물 ===== -->']
+    T = 0.2   # 상자 두께
+    for name, cx, cy, axis, width, run, top, h in HILLS:
+        th = math.atan2(h, run)
+        L = math.hypot(run, h)
+        parts = [('top', 0.0, top, h - T / 2, 0.0)]
+        for sgn, side in ((-1, 'up'), (1, 'down')):
+            d = sgn * (top / 2 + run / 2)
+            # 경사 상자의 윗면 가운데가 높이 h/2 에 오도록 중심을 법선 방향으로 T/2 내린다
+            zc = h / 2 - (T / 2) * math.cos(th)
+            off = (T / 2) * math.sin(th) * (-sgn)
+            parts.append((side, d + off, L, zc, sgn * th))
+        links = []
+        for side, d, length, zc, ang in parts:
+            if axis == 'y':
+                pose = f'{cx:.3f} {cy + d:.3f} {zc:.4f} {-ang:.4f} 0 0'
+                size = f'{width:.3f} {length:.4f} {T}'
+            else:
+                pose = f'{cx + d:.3f} {cy:.3f} {zc:.4f} 0 {ang:.4f} 0'
+                size = f'{length:.4f} {width:.3f} {T}'
+            links.append(f"""      <link name="{side}">
+        <pose>{pose}</pose>
+        <collision name="c"><geometry><box><size>{size}</size></box></geometry>
+          <surface><friction><ode><mu>1.0</mu><mu2>1.0</mu2></ode></friction></surface></collision>
+        <visual name="v"><geometry><box><size>{size}</size></box></geometry>
+          <material><ambient>0.42 0.33 0.20 1</ambient><diffuse>0.62 0.50 0.32 1</diffuse></material></visual>
+      </link>""")
+        out.append(f'    <model name="{name}">\n      <static>true</static>\n' + '\n'.join(links) + '\n    </model>')
+    for name, kind, cx, cy, size, hgt, rgb in EXTRA_OBSTACLES:
+        geo = (f'<cylinder><radius>{size[0]}</radius><length>{hgt}</length></cylinder>' if kind == 'cyl'
+               else f'<box><size>{2 * size[0]} {2 * size[1]} {hgt}</size></box>')
+        r, g, b = rgb
+        out.append(f"""    <model name="{name}">
+      <static>true</static>
+      <pose>{cx} {cy} {hgt / 2:.3f} 0 0 0</pose>
+      <link name="link">
+        <collision name="c"><geometry>{geo}</geometry></collision>
+        <visual name="v"><geometry>{geo}</geometry>
+          <material><ambient>{r * 0.7:.2f} {g * 0.7:.2f} {b * 0.7:.2f} 1</ambient><diffuse>{r} {g} {b} 1</diffuse></material></visual>
+      </link>
+    </model>""")
+    return '\n'.join(out) + '\n'
 
 
 def chaikin(pts, iters=3):
@@ -110,10 +205,10 @@ def main():
     wps.append((t + 1.0, wps[-1][1], wps[-1][2], wps[-1][3]))  # 끝에서 멈춰 서 있기
 
     wp_xml = '\n'.join(
-        f'          <waypoint><time>{tt:.2f}</time><pose>{x:.3f} {y:.3f} 0 0 0 {yaw:.4f}</pose></waypoint>'
+        f'          <waypoint><time>{tt:.2f}</time><pose>{x:.3f} {y:.3f} {hill_height(x, y):.3f} 0 0 {yaw:.4f}</pose></waypoint>'
         for tt, x, y, yaw in wps)
 
-    extra = f"""
+    extra = '\n' + terrain_xml() + f"""
     <!-- ===== 아래는 tools/make_follow_world.py 가 넣은 부분 ===== -->
 
     <!-- 걷는 사람(구조대원 역). 충돌 형상이 없어 라이다에는 안 보이고 카메라에만 보인다. -->
@@ -172,6 +267,9 @@ def main():
 
     world = open(SRC, encoding='utf-8').read()
     world = world.replace('<world name="slam_test">', '<world name="follow_demo">')
+    if TERRAIN:
+        # 언덕 그림자가 보이도록 해를 비스듬히
+        world = world.replace('<world name="follow_demo">', '<world name="follow_demo_terrain">')
     head, sep, tail = world.rpartition('</world>')
     assert sep, 'slam_test.world 에서 </world> 를 찾지 못함'
     os.makedirs(os.path.dirname(DST), exist_ok=True)

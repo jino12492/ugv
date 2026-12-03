@@ -85,3 +85,24 @@ apt 로 설치한 ROS 2 Humble(실물 LIMO 포함)에서는 필요 없다. 자�
 - 카메라 시야가 좌우 약 34도라 사람이 모퉁이를 돌면 놓친다. 놓치면 마지막 본 자리까지 가서 돌며 다시 찾는다.
 - 지도는 라이다로만 만든다. 카메라는 사람 인식에만 쓴다.
 - 시뮬레이션 마찰·조향 특성은 실물과 다르다. 실물에서는 `wheel_separation` 등을 다시 맞춰야 한다.
+
+## 지형 맵 (`world:=`)
+
+| 값 | 내용 |
+|---|---|
+| `follow_demo` (기본) | 6 x 8 m 평지 방 |
+| `follow_demo_terrain` | 같은 방에 낮은 언덕 2개(6~9 cm)와 잔해·드럼통 장애물 |
+| `follow_course` | 4 x 16 m 복도: 평지 → 7° 오르막 4.1 m → 높이 0.5 m 고원. 사람이 고원 위에서 멈추면 내리막으로 복귀 |
+
+```bash
+ros2 launch limo_capstone follow_demo.launch.py world:=follow_course
+```
+
+월드 파일은 `tools/make_follow_world.py [--terrain]`, `tools/make_course_world.py` 로 만든다.
+`follow_course` 결과(연구실, 2회): 복귀 성공 2/2, 고원에서 11.7 m 내려와 출발지 오차 0.15·0.17 m, 사람 추적 유지율 99 %.
+
+2D 라이다(지면 위 0.116 m)와 경사의 관계, 그리고 대응:
+- 평지에서 오르막을 보면 경사면이 벽처럼 찍힌다. 고원 위에서 뒤를 볼 때 지워지도록 SLAM 최대 거리를 14 m 로 둔다(`config/limo_slam_course.lua`). 저장 지도에 옅은 흔적이 남지만 복귀를 막지는 않았다.
+- 경사에서 숙이면 바닥을 찍는다. Cartographer 는 `min_z = -0.03` 으로 거르고, 복귀용 Nav2 는 0.8 m 안쪽만 장애물로 본다(`config/nav2_return_course.yaml`).
+- 화면 없는 gzserver 는 위쪽 카메라 준비에 시뮬레이션 시간 약 30~41 s 가 걸려, 사람 출발을 40 s 로 늦췄다.
+- `mission_manager` 의 Nav2 준비 확인은 `ros2 lifecycle get --no-daemon` 을 쓴다. ros2 daemon 이 망가지면 복귀를 시작하지 못하던 문제가 있었다.
