@@ -1,0 +1,13 @@
+<?xml version="1.0"?>
+<package format="3">
+  <name>limo_sim_fix</name>
+  <version>0.0.2</version>
+  <description>conda(RoboStack) 환경에서 시작하자마자 죽는 cartographer_node 를 진입부만 고쳐 다시 빌드한다. apt 로 설치한 ROS 2 Humble(실물 LIMO 포함)에서는 필요 없다.</description>
+  <maintainer email="user@todo.todo">User</maintainer>
+  <license>Apache-2.0</license>
+  <buildtool_depend>ament_cmake</buildtool_depend>
+  <depend>cartographer_ros</depend>
+  <depend>rclcpp</depend>
+  <depend>tf2_ros</depend>
+  <export><build_type>ament_cmake</build_type></export>
+</package>
